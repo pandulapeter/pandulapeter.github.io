@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?><!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
  This file is part of Kubriko.
- Copyright (c) Pandula Péter 2025.
+ Copyright (c) Pandula Péter 2025-2026.
  https://github.com/pandulapeter/kubriko
 
  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -14,5 +15,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#000000"
-        android:pathData="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z" />
+        android:pathData="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" />
 </vector>
