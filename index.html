@@ -6,7 +6,7 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="description" content="Personal website of Péter Pandula, app developer and guitar player.">
-		<meta name="theme-color" content="#07060e">
+		<meta name="theme-color" content="#1a1a1f">
 		<meta property="og:type" content="website">
 		<meta property="og:url" content="https://pandulapeter.com/">
 		<meta property="og:title" content="Péter Pandula">
@@ -53,35 +53,36 @@
 
 		<style>
 			:root {
-				--bg: #07060e;
-				--bg-2: #0e0b1a;
-				--ink: #f3f0f9;
-				--ink-2: #b4aecb;
-				--ink-3: #7d769a;
-				--line: rgba(214, 209, 240, 0.12);
-				--line-strong: rgba(214, 209, 240, 0.26);
-				--surface: #110f19;
-				--surface-hover: #1a1823;
+				--bg: #09090c;
+				--bg-2: #101014;
+				--ink: #f2f2f4;
+				--ink-2: #a8a8b3;
+				--ink-3: #84848f;
+				--line: rgba(255, 255, 255, 0.1);
+				--line-strong: rgba(255, 255, 255, 0.2);
+				--surface: #121216;
+				--surface-hover: #1a1a20;
 
 				--hue: 195;
-				--lum: 0.75;
-				--chroma: 0.125;
+				--lum: 0.78;
+				--chroma: 0.1;
 				--accent-step: 0;
 
 				--sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-				--fs-label: 0.9rem;
-				--fs-body: 1.05rem;
-				--fs-lead: 1.2rem;
-				--fs-h3: 1.5rem;
-				--fs-h2: 2.25rem;
+				--fs-label: 0.875rem;
+				--fs-body: 1rem;
+				--fs-lead: 1.125rem;
+				--fs-h3: 1.375rem;
+				--fs-h2: 2rem;
 				--fs-h1: min(clamp(2.75rem, 6.5vw, 5rem), calc((100vw - var(--gutter) * 2) / 6.9));
-				--fs-brand: 1.15rem;
+				--fs-brand: 1.0625rem;
 
 				--top-h: 3.5rem;
 				--gutter: clamp(1.25rem, 5vw, 4rem);
 				--maxw: 76rem;
-				--radius: 14px;
+				--radius: 10px;
+				--edge: max(var(--gutter), 50vw - var(--maxw) / 2);
 				--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 			}
 
@@ -90,7 +91,6 @@
 				--accent-hover: color-mix(in srgb, var(--accent) 70%, white);
 				--accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
 				--accent-line: color-mix(in srgb, var(--accent) 55%, transparent);
-				--accent-glow: color-mix(in srgb, var(--accent) 26%, transparent);
 			}
 
 			* { box-sizing: border-box; }
@@ -106,7 +106,7 @@
 				color: var(--ink);
 				font-family: var(--sans);
 				font-size: var(--fs-body);
-				line-height: 1.55;
+				line-height: 1.6;
 				-webkit-font-smoothing: antialiased;
 				overflow-x: hidden;
 			}
@@ -120,14 +120,12 @@
 			}
 			img { display: block; max-width: 100%; }
 			h1, h2, h3, h4, p { margin: 0; }
-			h1, h2, h3, h4 { font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; }
+			h1, h2, h3, h4 { font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 			h2 { font-size: var(--fs-h2); }
 			h3 { font-size: var(--fs-h3); }
 
 			.label {
 				font-size: var(--fs-label);
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
 			}
 			.wrap {
 				width: min(100% - var(--gutter) * 2, var(--maxw));
@@ -158,7 +156,6 @@
 				transform: scaleX(0);
 				transform-origin: 0 50%;
 				background: var(--accent);
-				box-shadow: 0 0 14px var(--accent-glow);
 				transition: background 400ms var(--ease);
 			}
 
@@ -171,9 +168,9 @@
 				justify-content: flex-end;
 				gap: 1.5rem;
 				height: var(--top-h);
-				padding: env(safe-area-inset-top) var(--gutter) 0;
+				padding: env(safe-area-inset-top) var(--edge) 0;
 				color: var(--ink-2);
-				background: #1b1828;
+				background: #1a1a1f;
 				border-bottom: 1px solid var(--line-strong);
 				transition: color 400ms var(--ease);
 			}
@@ -195,7 +192,7 @@
 			.sound {
 				appearance: none;
 				border: 1px solid var(--line-strong);
-				background: rgba(10, 8, 20, 0.5);
+				background: transparent;
 				color: var(--ink-2);
 				padding: 0.4rem 0.75rem;
 				border-radius: 999px;
@@ -212,8 +209,8 @@
 				background: var(--ink-3);
 				transition: background 150ms var(--ease), box-shadow 150ms var(--ease);
 			}
-			.sound[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
-			.sound[aria-pressed="true"]::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+			.sound[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+			.sound[aria-pressed="true"]::before { background: var(--accent); }
 			@media (hover: hover) and (pointer: fine) {
 				.top nav a:hover { color: var(--ink); }
 				.top nav a:hover::after { transform: scaleX(1); }
@@ -231,7 +228,7 @@
 				height: var(--top-h);
 				display: inline-flex;
 				align-items: center;
-				padding: env(safe-area-inset-top) 0.85rem 0 var(--gutter);
+				padding: env(safe-area-inset-top) 0.85rem 0 var(--edge);
 				color: var(--ink);
 				opacity: 0;
 				visibility: hidden;
@@ -400,12 +397,21 @@
 			.strings.ready { opacity: 1; }
 
 			.tagline {
-				max-width: 34rem;
+				max-width: 29rem;
 				font-size: var(--fs-lead);
 				color: var(--ink-2);
 				text-wrap: pretty;
 			}
 			.tagline strong { color: var(--ink); font-weight: 500; }
+			@media (min-width: 72rem) {
+				.hero { min-height: 44rem; }
+				.photo { --fade-y1: 35%; }
+				.strings { --hero-b: 56; --hero-c: 77; }
+				.photo > span::before {
+					background-position: right calc(var(--edge) - 1rem) top var(--photo-y);
+					background-size: auto 116%;
+				}
+			}
 			@media (min-width: 48rem) {
 				.hero { padding-top: calc(var(--top-h) + 10rem); }
 			}
@@ -430,7 +436,7 @@
 			.section {
 				position: relative;
 				isolation: isolate;
-				padding-block: 2.75rem;
+				padding-block: clamp(3.5rem, 7vw, 5.5rem);
 				scroll-margin-top: calc(var(--top-h) + env(safe-area-inset-top));
 			}
 			.section::before {
@@ -438,7 +444,7 @@
 				position: absolute;
 				inset: 0 0 auto 0;
 				height: 1px;
-				background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent) 30%, var(--line) 60%, var(--line));
+				background: var(--line);
 			}
 			#apps    { --accent-step: 72; }
 			#code    { --accent-step: 144; }
@@ -451,24 +457,9 @@
 			}
 			@media (min-width: 56rem) {
 				.section-inner { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
-				.section-head { position: sticky; top: 4.5rem; align-self: start; }
+				.section-head { position: sticky; top: calc(var(--top-h) + 2rem); align-self: start; }
 			}
-			.section-head .num {
-				color: var(--accent);
-				display: inline-flex;
-				align-items: center;
-				gap: 0.55rem;
-				margin-bottom: 0.6rem;
-			}
-			.section-head .num::before {
-				content: "";
-				width: 1.6rem;
-				height: 2px;
-				border-radius: 2px;
-				background: var(--accent);
-				box-shadow: 0 0 12px var(--accent-glow);
-			}
-			.section-head h2 { margin-bottom: 0.4rem; }
+			.section-head h2 { margin-bottom: 0.75rem; color: var(--accent); }
 			.section-head p { color: var(--ink-2); max-width: 26rem; text-wrap: pretty; }
 
 			.cards { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -478,7 +469,7 @@
 				color: var(--ink-3);
 				font-weight: 500;
 				line-height: 1.2;
-				margin: 1.15rem 0 0 0.1rem;
+				margin: 1.5rem 0 0;
 			}
 			.cards .group:first-child { margin-top: 0; }
 			.card {
@@ -533,26 +524,19 @@
 				filter: saturate(0.8) blur(2px);
 			}
 			.card .icon {
-				width: 48px; height: 48px;
-				border-radius: 12px;
+				width: 40px; height: 40px;
 				display: grid; place-items: center;
-				background: linear-gradient(140deg, var(--accent-soft), color-mix(in srgb, var(--accent) 5%, transparent));
-				border: 1px solid var(--accent-line);
-				transition: transform 250ms var(--ease), box-shadow 250ms var(--ease);
 			}
-			.card .icon img { width: 26px; height: 26px; }
+			.card .icon img { width: 30px; height: 30px; }
 			.card h4 { font-size: var(--fs-lead); }
-			.card .kind { display: block; color: var(--accent); opacity: 0.85; margin-top: 0.1rem; text-transform: none; letter-spacing: 0.02em; }
+			.card .kind { display: block; color: var(--ink-3); margin-top: 0.1rem; }
 			.card p { color: var(--ink-2); }
 			@media (hover: hover) and (pointer: fine) {
 				.card:hover {
 					border-color: var(--accent-line);
 					background: var(--surface-hover);
-					transform: translateY(-3px);
-					box-shadow: 0 10px 26px -22px rgba(0, 0, 0, 0.9);
 				}
 				.card:hover::before { opacity: 1; }
-				.card:hover .icon { transform: rotate(-6deg) scale(1.06); border-color: var(--accent); }
 				.card:hover .art { opacity: 0.72; }
 			}
 			@media (hover: none) {
@@ -573,74 +557,46 @@
 				grid-template-columns: auto minmax(0, 1fr);
 				align-items: center;
 				gap: 1rem;
-				padding: 0.8rem 0.9rem;
-				border-radius: 8px;
-				transition: background 200ms var(--ease), padding 300ms var(--ease);
+				padding: 1rem 0;
 			}
 			.row + .row { border-top: 1px solid var(--line); }
-			.row::before {
-				content: "";
-				position: absolute;
-				left: 0; top: 12%; bottom: 12%;
-				width: 2px;
-				border-radius: 2px;
-				background: var(--accent);
-				transform: scaleY(0);
-				transition: transform 250ms var(--ease);
-			}
 			.row img { width: 22px; height: 22px; opacity: 0.65; transition: opacity 200ms var(--ease), filter 200ms var(--ease); }
-			.row .title { font-weight: 500; }
-			.row .meta { color: var(--ink-3); display: block; margin-top: 0.05rem; text-transform: none; letter-spacing: 0.02em; }
+			.row .title { font-weight: 500; transition: color 150ms var(--ease); }
+			.row .meta { color: var(--ink-3); display: block; margin-top: 0.05rem; }
 			@media (hover: hover) and (pointer: fine) {
-				.row:hover { background: var(--surface); padding-left: 1.4rem; }
-				.row:hover::before { transform: scaleY(1); }
-				.row:hover img { opacity: 1; filter: drop-shadow(0 0 8px var(--accent-glow)); }
-				.row:hover .meta { color: var(--accent); }
+				.row:hover img { opacity: 1; }
+				.row:hover .title { color: var(--accent); }
 			}
 			@media (hover: none) {
-				.row:active { background: var(--surface); }
-				.row:active::before { transform: scaleY(1); }
 				.row:active img { opacity: 1; }
 			}
 
-			/* Four store buttons closing the apps section, sharing the width of one
-			   card above them in a 2x2 grid - quarters are too narrow for a label
-			   like "Microsoft Store". They stack once halves get too narrow too. */
-			.stores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-			/* These are the section's primary calls to action, so unlike the muted
-			   list rows they carry full-strength ink, a semibold label and the
-			   stores' own logos undimmed - at label weight and --ink-2 they read
-			   as disabled controls rather than links. */
+			/* One slim row under the apps; two by two where quarters get too narrow. */
+			.stores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
 			.stores a {
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				gap: 0.65rem;
-				padding: 0.95rem 1rem;
-				border: 1px solid var(--line-strong);
+				gap: 0.5rem;
+				padding: 0.7rem 0.5rem;
+				border: 1px solid var(--line);
 				border-radius: var(--radius);
-				background: var(--surface-hover);
-				font-size: 0.98rem;
-				font-weight: 600;
-				letter-spacing: -0.005em;
-				color: var(--ink);
+				background: var(--surface);
+				font-size: var(--fs-label);
+				font-weight: 500;
+				white-space: nowrap;
+				color: var(--ink-2);
 				transition: color 200ms var(--ease), border-color 200ms var(--ease), background 200ms var(--ease), transform 250ms var(--ease), box-shadow 250ms var(--ease);
 			}
-			.stores img { width: 24px; height: 24px; transition: filter 200ms var(--ease); }
-			/* Stacked, the buttons are full width, so centring each label separately
-			   would scatter the icons; left-aligning lines them up into one column. */
-			@media (max-width: 34rem) {
-				.stores { grid-template-columns: minmax(0, 1fr); }
-				.stores a { justify-content: flex-start; gap: 0.85rem; padding-inline: 1rem; }
+			.stores img { width: 18px; height: 18px; transition: filter 200ms var(--ease); }
+			@media (max-width: 64rem) {
+				.stores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 			}
 			@media (hover: hover) and (pointer: fine) {
 				.stores a:hover {
 					border-color: var(--accent-line);
 					background: color-mix(in srgb, var(--accent) 12%, var(--surface-hover));
-					box-shadow: 0 8px 24px -12px var(--accent-glow);
-					transform: translateY(-3px);
 				}
-				.stores a:hover img { filter: drop-shadow(0 0 8px var(--accent-glow)); }
 			}
 			@media (hover: none) {
 				.stores a:active {
@@ -659,7 +615,7 @@
 				margin-bottom: 1rem;
 				transition: border-color 250ms var(--ease), box-shadow 250ms var(--ease);
 			}
-			.player:focus-within { border-color: var(--accent-line); box-shadow: 0 18px 50px -26px var(--accent); }
+			.player:focus-within { border-color: var(--accent-line); }
 			.player-main { min-width: 0; }
 			.stage {
 				position: relative;
@@ -700,14 +656,13 @@
 				background: var(--accent);
 				color: #0a0512;
 				display: grid; place-items: center;
-				box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 0 0 var(--accent-glow);
 				transition: transform 200ms var(--ease), background 200ms var(--ease), box-shadow 200ms var(--ease);
 			}
 			.stage .play .disc svg { width: 22px; height: 22px; margin-left: 3px; }
 			.stage .play:active .disc { transform: scale(0.94); }
 			@media (hover: hover) and (pointer: fine) {
-				.player:hover { border-color: var(--accent-line); box-shadow: 0 18px 50px -26px var(--accent); }
-				.stage .play:hover .disc { transform: scale(1.1); background: var(--accent-hover); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 0 14px var(--accent-glow); }
+				.player:hover { border-color: var(--accent-line); }
+				.stage .play:hover .disc { background: var(--accent-hover); }
 			}
 			.stage .badge {
 				position: absolute;
@@ -744,10 +699,9 @@
 				line-height: 1;
 				transition: border-color 150ms var(--ease), color 150ms var(--ease), background 150ms var(--ease), transform 150ms var(--ease);
 			}
-			.ctl:active { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); transform: translateY(0); }
+			.ctl:active { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
 			@media (hover: hover) and (pointer: fine) {
-				.ctl:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); transform: translateY(-1px); }
-				.ctl:active { transform: translateY(0); }
+				.ctl:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
 			}
 			.ctl svg { width: 14px; height: 14px; }
 			.list-wrap { position: relative; border-left: 1px solid var(--line); min-height: 18rem; }
@@ -834,8 +788,6 @@
 				flex-wrap: wrap;
 				justify-content: space-between;
 				gap: 0.75rem 2rem;
-				text-transform: none;
-				letter-spacing: 0.02em;
 			}
 			footer::before {
 				content: "";
@@ -871,7 +823,6 @@
 			}
 			@media (pointer: coarse) {
 				.sound, .ctl { min-height: 2.75rem; padding-inline: 1rem; }
-				.row { padding-block: 1rem; }
 				.item { padding: 0.5rem; }
 			}
 			@media (hover: none) {
@@ -899,12 +850,12 @@
 		<a class="brand" href="#top"><span class="brand-name">Péter <em>Pandula</em></span></a>
 		<header class="top label">
 			<nav aria-label="Sections">
-				<a href="#apps">apps</a>
-				<a href="#code">code</a>
-				<a href="#music">music</a>
-				<a href="#contact">connect</a>
+				<a href="#apps">Apps</a>
+				<a href="#code">Code</a>
+				<a href="#music">Music</a>
+				<a href="#contact">Connect</a>
 			</nav>
-			<button class="sound" id="sound" type="button" aria-pressed="false" title="Toggle sound for the strings">sound off</button>
+			<button class="sound" id="sound" type="button" aria-pressed="false" title="Toggle sound for the strings">Sound off</button>
 		</header>
 
 		<section class="hero" id="top">
@@ -928,24 +879,16 @@
 			<section class="section" id="apps">
 				<div class="wrap section-inner">
 					<div class="section-head">
-						<span class="num label">01</span>
-						<h2>apps</h2>
+						<h2>Apps</h2>
 						<p>Pet projects of mine, wherever you like to run them. The web builds don't require any installation.</p>
 					</div>
 					<div class="cards">
-						<h3 class="group label">On the app stores</h3>
-						<div class="stores">
-							<a href="https://play.google.com/store/apps/dev?id=7182071273878480730" target="_blank" rel="noopener"><img src="resources/ic_google_play.png" alt=""><span>Google Play</span></a>
-							<a href="https://apps.apple.com/us/developer/peter-pandula/id1803333004" target="_blank" rel="noopener"><img src="resources/ic_app_store.png" alt=""><span>App Store</span></a>
-							<a href="https://apps.microsoft.com/search/publisher?name=Peter+Pandula" target="_blank" rel="noopener"><img src="resources/ic_microsoft_store.png" alt=""><span>Microsoft Store</span></a>
-							<a href="https://store.steampowered.com/search/?developer=Pandula%20P%C3%A9ter" target="_blank" rel="noopener"><img src="resources/ic_steam.png" alt=""><span>Steam</span></a>
-						</div>
 						<h3 class="group label">In your browser</h3>
 						<a class="card art-campfire" href="https://campfire-songbook.com/" target="_blank" rel="noopener">
 							<span class="art" aria-hidden="true"></span>
 							<span class="icon"><img src="resources/ic_campfire.png" alt=""></span>
-							<span><h4>Campfire</h4><span class="kind label">Songbook &amp; metronome</span></span>
-							<p>A free songbook for lyrics and chords with setlists, chord diagrams, and metronome.</p>
+							<span><h4>Campfire</h4><span class="kind label">Songbook &amp; chords</span></span>
+							<p>A free songbook for lyrics and chords with setlists, chord diagrams, tuner, and metronome.</p>
 						</a>
 						<a class="card art-kubriko" href="kubriko/" target="_blank" rel="noopener">
 							<span class="art" aria-hidden="true"></span>
@@ -959,6 +902,13 @@
 							<span><h4>Tesselar</h4><span class="kind label">3D experiment</span></span>
 							<p>A real-time 3D world built on top of Kubriko, with weather simulation and a day–night cycle.</p>
 						</a>
+						<h3 class="group label">On the app stores</h3>
+						<div class="stores">
+							<a href="https://play.google.com/store/apps/dev?id=7182071273878480730" target="_blank" rel="noopener"><img src="resources/ic_google_play.png" alt=""><span>Google Play</span></a>
+							<a href="https://apps.apple.com/us/developer/peter-pandula/id1803333004" target="_blank" rel="noopener"><img src="resources/ic_app_store.png" alt=""><span>App Store</span></a>
+							<a href="https://apps.microsoft.com/search/publisher?name=Peter+Pandula" target="_blank" rel="noopener"><img src="resources/ic_microsoft_store.png" alt=""><span>Microsoft Store</span></a>
+							<a href="https://store.steampowered.com/search/?developer=Pandula%20P%C3%A9ter" target="_blank" rel="noopener"><img src="resources/ic_steam.png" alt=""><span>Steam</span></a>
+						</div>
 					</div>
 				</div>
 			</section>
@@ -966,8 +916,7 @@
 			<section class="section" id="code">
 				<div class="wrap section-inner">
 					<div class="section-head">
-						<span class="num label">02</span>
-						<h2>code</h2>
+						<h2>Code</h2>
 						<p>All Kotlin, all open source: libraries, apps, and the occasional article about how they were made.</p>
 					</div>
 					<div class="rows">
@@ -990,8 +939,7 @@
 			<section class="section" id="music">
 				<div class="wrap section-inner">
 					<div class="section-head">
-						<span class="num label">03</span>
-						<h2>music</h2>
+						<h2>Music</h2>
 						<p>Sunday Songs is the centerpiece: one cover a week all through 2023. Other projects I'm proud of below that.</p>
 					</div>
 					<div>
@@ -1005,7 +953,7 @@
 								<button class="play" id="ss-play" type="button" aria-label="Watch this week's video on YouTube" title="Watch on YouTube">
 									<span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
 								</button>
-								<span class="badge label" id="ss-badge">week 53 / 53</span>
+								<span class="badge label" id="ss-badge">Week 53 / 53</span>
 							</div>
 							<div class="player-meta">
 								<div>
@@ -1013,7 +961,7 @@
 									<p id="ss-sub">John Petrucci · Suspended Animation (2005)</p>
 								</div>
 								<div class="controls">
-									<button class="ctl" id="ss-random" type="button" title="Random week"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 4h6v6l-2.3-2.3L14.4 11 13 9.6l3.3-3.3zM4 6h4.2l9.5 9.5L20 13.2V20h-6l2.3-2.3L7.2 8H4zm0 12h3.2l3-3 1.4 1.4-3.6 3.6H4z"/></svg>random</button>
+									<button class="ctl" id="ss-random" type="button" title="Random week"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 4h6v6l-2.3-2.3L14.4 11 13 9.6l3.3-3.3zM4 6h4.2l9.5 9.5L20 13.2V20h-6l2.3-2.3L7.2 8H4zm0 12h3.2l3-3 1.4 1.4-3.6 3.6H4z"/></svg>Random</button>
 								</div>
 							</div>
 							</div>
@@ -1036,8 +984,7 @@
 			<section class="section" id="contact">
 				<div class="wrap section-inner">
 					<div class="section-head">
-						<span class="num label">04</span>
-						<h2>connect</h2>
+						<h2>Connect</h2>
 						<p>A CV if you are hiring, some photos from off the clock, and an inbox for work, music, or anything else.</p>
 					</div>
 					<div class="rows">
@@ -1061,7 +1008,7 @@
 
 		<footer class="wrap label">
 			<span>© 2026 Péter Pandula</span>
-			<a href="#top">back to the top ↑</a>
+			<a href="#top">Back to the top ↑</a>
 		</footer>
 
 		<script>
@@ -1537,7 +1484,7 @@
 					soundOn = on;
 					if (on) startKeepAlive(); else stopKeepAlive();
 					soundButton.setAttribute("aria-pressed", on ? "true" : "false");
-					soundButton.textContent = on ? "sound on" : "sound off";
+					soundButton.textContent = on ? "Sound on" : "Sound off";
 				}
 				soundButton.addEventListener("click", function () {
 					soundChosen = true;
@@ -1708,7 +1655,7 @@
 					var text = document.createElement("span");
 					var week = document.createElement("span");
 					week.className = "week label";
-					week.textContent = "week " + song[0];
+					week.textContent = "Week " + song[0];
 					var name = document.createElement("span");
 					name.className = "song";
 					name.textContent = song[1];
@@ -1806,7 +1753,7 @@
 					var parts = split(song[1]);
 					var week = String(song[0]);
 					showFrame("resources/sunday-songs/" + ("000" + week).slice(-3) + ".webp");
-					ssBadge.textContent = "week " + week + " / " + TOTAL;
+					ssBadge.textContent = "Week " + week + " / " + TOTAL;
 					ssTitle.textContent = parts[1] || parts[0];
 					ssSub.textContent = (parts[1] ? parts[0] + " · " : "") + song[3];
 					for (var i = 0; i < TOTAL; i++) thumbs[i].classList.toggle("active", i === current);
@@ -1986,7 +1933,7 @@
 							var under = 0;
 							while (under < tops.length - 1 && y >= tops[under + 1]) under++;
 							g.fillStyle = tones[under];
-							g.globalAlpha = 0.08 + Math.random() * 0.2;
+							g.globalAlpha = 0.05 + Math.random() * 0.13;
 							var s = 0.7 + Math.random() * 0.7;
 							g.fillRect(x, y, s, s);
 						}
@@ -2015,7 +1962,7 @@
 					/* p: position, heat (how fast the grain is moving), seed. quiet: boxes
 					   around text and the photo, in which the sand is fainter. */
 					shader(gl.VERTEX_SHADER,
-						"attribute vec4 p; uniform vec2 size; uniform float dpr; uniform vec3 tone[" + BANDS + "]; uniform float top[" + BANDS + "]; uniform float flash; uniform vec4 quiet[" + QUIET + "]; varying vec4 col;" +
+						"attribute vec4 p; uniform vec2 size; uniform float dpr; uniform vec3 tone[" + BANDS + "]; uniform float top[" + BANDS + "]; uniform vec4 quiet[" + QUIET + "]; varying vec4 col;" +
 						"void main() {" +
 						" float calm = 1.0;" +
 						" for (int i = 0; i < " + QUIET + "; i++) {" +
@@ -2024,8 +1971,8 @@
 						" }" +
 						" vec3 hue = tone[0];" +
 						" for (int i = 1; i < " + BANDS + "; i++) hue = mix(hue, tone[i], smoothstep(-24.0, 24.0, p.y - top[i]));" +
-						" float a = max(0.0, 0.12 + 0.27 * p.w * p.w * p.w + 0.07 * p.z + flash * (0.12 + 0.4 * p.w * p.w)) * mix(0.45, 1.0, calm);" +
-						" col = vec4(mix(hue, vec3(1.0), 0.1 + 0.25 * flash), 1.0) * min(a, 1.0);" +
+						" float a = max(0.0, 0.075 + 0.17 * p.w * p.w * p.w + 0.045 * p.z) * mix(0.3, 1.0, calm);" +
+						" col = vec4(mix(hue, vec3(1.0), 0.1), 1.0) * min(a, 1.0);" +
 						" gl_Position = vec4(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0);" +
 						" gl_PointSize = (0.9 + 0.8 * p.w * p.w * p.w) * dpr;" +
 						"}");
@@ -2034,7 +1981,7 @@
 					if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
 					gl.useProgram(prog);
 					var uni = {};
-					["size", "dpr", "tone", "top", "flash", "quiet"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+					["size", "dpr", "tone", "top", "quiet"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
 					gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 					var loc = gl.getAttribLocation(prog, "p");
 					gl.enableVertexAttribArray(loc);
@@ -2045,7 +1992,7 @@
 
 					var CELL = 16, PAD = 48, WAVES = randomWaves(8), DRIFT = 0.3;
 					var W = 0, H = 0, N = 0, cols = 0, rows = 0, xc, xs, grid, grains, levels;
-					var tops = new Float32Array(BANDS), tones = new Float32Array(BANDS * 3), flash = 0;
+					var tops = new Float32Array(BANDS), tones = new Float32Array(BANDS * 3);
 					var turn = 0.5, turnTo = 0.5, shake = 0, lastScroll = window.scrollY;
 					var mx = 0, my = 0, toX = 0, toY = 0, touchAmp = 0, touchTo = 0;
 					var quiet = new Float32Array(QUIET * 4), quietAt = -1;
@@ -2060,8 +2007,8 @@
 							var r = words.getBoundingClientRect();
 							quiet.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], i * 4);
 						});
-						var h = heroPhoto.getBoundingClientRect(), pw = h.height * 0.5;
-						quiet.set([h.right - pw / 2, h.top + h.height / 2, pw / 2, h.height / 2], (QUIET - 1) * 4);
+						var h = heroPhoto.getBoundingClientRect(), pw = h.height * 0.56;
+						quiet.set([heroInner.getBoundingClientRect().right - pw / 2, h.top + h.height / 2, pw / 2, h.height / 2], (QUIET - 1) * 4);
 						gl.uniform4fv(uni.quiet, quiet);
 						sections.forEach(function (el, i) { tops[i] = el.getBoundingClientRect().top; });
 						gl.uniform1fv(uni.top, tops);
@@ -2119,7 +2066,7 @@
 							if (shake > 0.01) { mvx += (Math.random() - 0.5) * shake * 22; mvy += (Math.random() - 0.5) * shake * 22; }
 							grains[o] = x + mvx;
 							grains[o + 1] = y + mvy;
-							var heat = Math.min(1, len / (dt * 260) + shake * 0.6);
+							var heat = Math.min(1, len / (dt * 260));
 							grains[o + 2] += (heat - grains[o + 2]) * Math.min(1, dt * 3);
 						}
 					}
@@ -2172,8 +2119,6 @@
 						my += (toY - my) * Math.min(1, dt * 7);
 						field();
 						settle(dt, dt * 200);
-						flash += (shake * 1.2 - flash) * Math.min(1, dt * (shake > flash ? 25 : 3));
-						gl.uniform1f(uni.flash, flash);
 						for (var b = 0; b < BANDS; b++) {
 							var t = toneAt(hue + sectionSteps[b]);
 							for (var c = 0; c < 3; c++) tones[b * 3 + c] = t[c] / 255;
