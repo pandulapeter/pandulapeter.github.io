@@ -171,7 +171,6 @@
 				padding: env(safe-area-inset-top) var(--edge) 0;
 				color: var(--ink-2);
 				background: #1a1a1f;
-				border-bottom: 1px solid var(--line-strong);
 				transition: color 400ms var(--ease);
 			}
 			.top nav { display: flex; gap: 1.4rem; }
@@ -438,13 +437,6 @@
 				isolation: isolate;
 				padding-block: clamp(3.5rem, 7vw, 5.5rem);
 				scroll-margin-top: calc(var(--top-h) + env(safe-area-inset-top));
-			}
-			.section::before {
-				content: "";
-				position: absolute;
-				inset: 0 0 auto 0;
-				height: 1px;
-				background: var(--line);
 			}
 			#apps    { --accent-step: 72; }
 			#code    { --accent-step: 144; }
@@ -788,14 +780,6 @@
 				flex-wrap: wrap;
 				justify-content: space-between;
 				gap: 0.75rem 2rem;
-			}
-			footer::before {
-				content: "";
-				position: absolute;
-				inset: 0 0 auto 0;
-				margin-inline: calc(50% - 50vw);
-				height: 1px;
-				background: var(--line);
 			}
 			footer a { transition: color 150ms var(--ease); }
 			@media (hover: hover) and (pointer: fine) {
