@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tesselar</title>
     <link type="text/css" rel="stylesheet" href="styles.css">
-    <link rel="preload" href="91392b7819a33cb7ebf9.wasm" as="fetch" crossorigin>
-    <link rel="preload" href="bfa5198fb2fe683c613a.wasm" as="fetch" crossorigin>
 </head>
 <body>
 <div class="loadingScreen">
@@ -14,20 +12,24 @@
     <div class="loadingStatus">Loading…</div>
 </div>
 <script>
-    // Runs before web.js so every WebAssembly fetch it makes goes through this wrapper. The production build
-    // fills in the expected byte count (and preload links in the head) for the .wasm files; a dev-server build
-    // leaves the placeholder as is, and then Content-Length is used when the server sends one.
+    // Runs before web.js, which it loads only once the browser is known to be able to run the game, so every
+    // WebAssembly fetch goes through the wrapper below. The production build fills in the .wasm files' names (for
+    // their preload links) and their expected byte count; a dev-server build leaves the placeholders as they are,
+    // and then Content-Length is used when the server sends one.
     (function () {
-        var expectedBytes = 13157858;
+        var expectedBytes = 13178971;
+        var wasmFiles = ['658820f72b4617efb380.wasm', '8fe9237390976ec16293.wasm'];
+        var track = document.querySelector('.loadingTrack');
         var bar = document.querySelector('.loadingBar');
         var status = document.querySelector('.loadingStatus');
         var receivedBytes = 0;
         var announcedBytes = 0;
         var openStreams = 0;
+        var isFailed = false;
 
         var render = function () {
             var totalBytes = expectedBytes || announcedBytes;
-            if (totalBytes === 0) {
+            if (isFailed || totalBytes === 0) {
                 return;
             }
             var ratio = Math.min(receivedBytes / totalBytes, 1);
@@ -37,13 +39,82 @@
             status.textContent = isDownloaded ? 'Starting…' : 'Downloading… ' + Math.floor(ratio * 100) + '%';
         };
 
-        var fail = function () {
-            bar.classList.remove('indeterminate');
-            bar.style.width = '0';
-            status.textContent = 'Tesselar could not start. Please try again in an up-to-date browser.';
+        var element = function (tag, content) {
+            var result = document.createElement(tag);
+            result.textContent = content;
+            return result;
         };
-        window.addEventListener('error', fail);
-        window.addEventListener('unhandledrejection', fail);
+
+        // Says what went wrong in a few short blocks: a title, why, the browsers that run the game where that is
+        // the problem, and what to try. The first reason given stays: whatever fails after it only follows from it.
+        var fail = function (title, explanation, hint, browsers) {
+            if (isFailed) {
+                return;
+            }
+            isFailed = true;
+            track.hidden = true;
+            status.textContent = '';
+            status.className = 'loadingStatus isExplained';
+            status.setAttribute('role', 'alert');
+            status.appendChild(element('h1', title));
+            status.appendChild(element('p', explanation));
+            if (browsers) {
+                var list = document.createElement('dl');
+                browsers.forEach(function (browser) {
+                    list.appendChild(element('dt', browser[0]));
+                    list.appendChild(element('dd', browser[1]));
+                });
+                status.appendChild(list);
+            }
+            if (hint) {
+                status.appendChild(element('p', hint));
+            }
+        };
+        var failToDownload = function () {
+            fail('Tesselar could not be downloaded', 'Check the connection and reload the page.');
+        };
+        var failToStart = function () {
+            fail('Tesselar could not start', 'Reloading the page may help.');
+        };
+        window.addEventListener('error', failToStart);
+        window.addEventListener('unhandledrejection', failToStart);
+
+        // Whether the browser can compile what Kotlin/Wasm produces, asked by validating the smallest module that
+        // uses each feature, which compiles and downloads nothing. Garbage collected types: "\0asm", version 1, then
+        // a type section declaring one struct (0x5f = 95) with one immutable i8 field (0x78 = 120). Exception
+        // handling, in the original try / catch form the binary uses: the function type () -> () (0x60 = 96), one
+        // function of it, and a body of try (0x06) with no result (0x40 = 64), catch_all (0x19 = 25), end, end.
+        var canRunWasm = function () {
+            try {
+                return typeof WebAssembly === 'object'
+                    && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]))
+                    && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0,
+                        10, 8, 1, 6, 0, 6, 64, 25, 11, 11]));
+            } catch (error) {
+                return false;
+            }
+        };
+
+        // Whether the browser can give Compose the WebGL 2 canvas it draws on. Without one, Compose gives up without
+        // an error, which would leave this loading screen up forever. A browser recent enough to pass canRunWasm can
+        // still fail this: hardware acceleration switched off, or a graphics chip or driver the browser does not
+        // trust with WebGL 2, as on older phones. The probe's context is released at once, since a page may only hold
+        // a few.
+        var canDraw = function () {
+            try {
+                var context = document.createElement('canvas').getContext('webgl2');
+                if (!context) {
+                    return false;
+                }
+                var loseContext = context.getExtension('WEBGL_lose_context');
+                if (loseContext) {
+                    loseContext.loseContext();
+                }
+                return true;
+            } catch (error) {
+                return false;
+            }
+        };
 
         var isWasmRequest = function (input) {
             var url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
@@ -57,6 +128,9 @@
                 return promise;
             }
             return promise.then(function (response) {
+                if (!response.ok) {
+                    failToDownload();
+                }
                 if (!response.ok || !response.body) {
                     return response;
                 }
@@ -77,15 +151,52 @@
                         render();
                     }, function () {
                         openStreams--;
-                        render();
+                        failToDownload();
                     });
                 };
                 count();
                 return response;
+            }, function (error) {
+                failToDownload();
+                throw error;
             });
         };
+
+        // Asked before anything of the game is fetched: a browser that cannot run it would otherwise download the
+        // whole game to find that out. One too old is told which versions run it; one recent enough but unable to
+        // draw is told so, since naming versions it already has would only confuse.
+        if (!canRunWasm()) {
+            // The versions canRunWasm's probes need: Wasm GC and the legacy exception handling.
+            fail(
+                'This browser is too old for Tesselar',
+                'Tesselar needs one of these browsers, in this version or a later one:',
+                'Updating the browser should fix this. On an iPhone or iPad, every browser uses Safari underneath, so it is iOS that needs updating, to 18.2 or later.',
+                [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']]
+            );
+            return;
+        }
+        if (!canDraw()) {
+            fail(
+                'Tesselar cannot show its graphics here',
+                'WebGL 2 graphics are turned off in this browser or not available on this device.',
+                'Turning on hardware acceleration in the browser’s settings may help. If it does not, the game cannot run in this browser on this device.'
+            );
+            return;
+        }
+        // The preloads let the browser fetch the two large .wasm files alongside web.js instead of after it.
+        wasmFiles.forEach(function (file) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.href = file;
+            link.as = 'fetch';
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+        });
+        var script = document.createElement('script');
+        script.src = 'web.js';
+        script.onerror = failToDownload;
+        document.body.appendChild(script);
     })();
 </script>
-<script type="application/javascript" src="web.js"></script>
 </body>
 </html>
