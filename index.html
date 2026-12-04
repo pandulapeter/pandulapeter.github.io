@@ -2096,9 +2096,11 @@
 						for (var s = 0; s < 25; s++) settle(0.12, 40);
 						for (i = 0; i < N; i++) grains[i * 4 + 2] = 0;
 					}
-					var then = 0, raf = 0, dead = false;
+					var then = 0, raf = 0, dead = false, pressed = false;
 					function tick(now) {
 						raf = requestAnimationFrame(tick);
+						/* a page opened in the background may not have had a size yet */
+						if (!N) { resize(); return; }
 						/* nothing here moves fast enough to need more than 60 frames a second,
 						   and half of that spares the battery while the sand only wanders */
 						var idle = coarse && window.scrollY === lastScroll && shake < 0.02 && touchAmp < 0.02 && !touchTo && hue === hueTarget;
@@ -2116,7 +2118,7 @@
 						turnTo += dt * 0.05;
 						turn += (turnTo - turn) * Math.min(1, dt * 2.5);
 						shake *= Math.exp(-dt * 5);
-						touchAmp += (touchTo - touchAmp) * Math.min(1, dt * 3);
+						touchAmp += (touchTo - touchAmp) * Math.min(1, dt * (pressed ? 9 : 3));
 						mx += (toX - mx) * Math.min(1, dt * 7);
 						my += (toY - my) * Math.min(1, dt * 7);
 						field();
@@ -2130,17 +2132,35 @@
 						gl.bufferData(gl.ARRAY_BUFFER, grains, gl.DYNAMIC_DRAW);
 						gl.drawArrays(gl.POINTS, 0, N);
 					}
-					function bend(e) {
-						toX = e.clientX; toY = e.clientY;
+					function bend(at) {
+						toX = at.clientX; toY = at.clientY;
 						if (touchAmp < 0.05) { mx = toX; my = toY; }
 						touchTo = 1;
 					}
-					function release(e) { if (e.pointerType === "touch") touchTo = 0; }
-					window.addEventListener("pointerdown", bend, { passive: true });
-					window.addEventListener("pointermove", bend, { passive: true });
-					window.addEventListener("pointerup", release);
-					window.addEventListener("pointercancel", release);
-					root.addEventListener("pointerleave", function () { touchTo = 0; });
+					window.addEventListener("pointermove", function (e) {
+						if (e.pointerType !== "touch") bend(e);
+					}, { passive: true });
+					root.addEventListener("pointerleave", function (e) {
+						if (e.pointerType !== "touch") touchTo = 0;
+					});
+					/* Fingers are followed by touch events: pointer events are cancelled as soon
+					   as the page starts to scroll. The sand stays bent for a moment after the
+					   finger is gone, or a tap would be over before anything has moved. */
+					var letGo = 0;
+					function finger(e) {
+						clearTimeout(letGo);
+						pressed = true;
+						bend(e.touches[0]);
+					}
+					function lift(e) {
+						if (e.touches.length) return;
+						clearTimeout(letGo);
+						letGo = setTimeout(function () { touchTo = 0; pressed = false; }, 700);
+					}
+					window.addEventListener("touchstart", finger, { passive: true, capture: true });
+					window.addEventListener("touchmove", finger, { passive: true, capture: true });
+					window.addEventListener("touchend", lift, { passive: true, capture: true });
+					window.addEventListener("touchcancel", lift, { passive: true, capture: true });
 					window.addEventListener("resize", resize);
 					document.addEventListener("visibilitychange", function () {
 						cancelAnimationFrame(raf);
