@@ -139,6 +139,8 @@
 				z-index: -2;
 				width: 100%;
 				height: 100%;
+				/* does not change as a phone's address bar comes and goes */
+				height: 100lvh;
 				pointer-events: none;
 			}
 
@@ -296,6 +298,9 @@
 			   layer exists to come back wrong. */
 			.photo {
 				--photo-y: 0px;
+				/* the outline of the figure in --bg, laid under the photo: its dark parts
+				   are transparent, and the sand would show through them */
+				--figure: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1842' viewBox='0 0 1080 1842'%3E%3Cpath fill='%2309090c' d='M340,75 400,65 500,92 570,155 600,242 622,285 615,345 598,385 612,460 675,530 745,547 780,540 870,573 920,625 960,705 1000,850 1025,980 1022,1048 930,1072 920,1190 880,1250 800,1282 750,1420 720,1520 640,1700 480,1720 200,1660 70,1665 30,1590 20,1530 55,1430 50,1400 100,1335 145,1300 195,1170 215,1130 250,1060 300,950 310,860 320,700 380,650 450,600 405,578 350,520 300,450 270,390 240,310 208,268 215,220 235,170 275,110z'/%3E%3C/svg%3E");
 				animation: fade-in 1.2s var(--ease) both;
 			}
 			.photo > span {
@@ -313,7 +318,7 @@
 				content: "";
 				position: absolute;
 				inset: 0;
-				background-image: url("resources/bg_corner.webp");
+				background-image: url("resources/bg_corner.webp"), var(--figure);
 				background-repeat: no-repeat;
 				background-position: right 0px top var(--photo-y);
 				background-size: auto 100%;
@@ -331,7 +336,7 @@
 			   keeps the alpha through every decode path iOS has. Only WebKit on iOS
 			   knows this property, which is what the preload script tests as well. */
 			@supports (-webkit-touch-callout: none) {
-				.photo > span::before { background-image: url("resources/bg_corner.png"); }
+				.photo > span::before { background-image: url("resources/bg_corner.png"), var(--figure); }
 			}
 			@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1861,10 +1866,9 @@
 				   handful of waves in random directions, different on every visit, so the
 				   lines never form a regular figure. They wander by themselves and with the
 				   scroll, bend around the pointer, and a plucked string knocks them along.
-				   Only pointer devices get the live version. A fixed, animating canvas
-				   under the page is exactly what tablets have no compositor budget for, so
-				   touch devices (and reduced motion) get one still, opaque picture, painted
-				   as the ordinary background of the page. */
+				   It is a single canvas the size of the screen. Where motion is unwanted or
+				   WebGL is missing or lost, one still, opaque picture is painted as the
+				   ordinary background of the page instead. */
 				function randomWaves(count) {
 					var out = [];
 					for (var i = 0; i < count; i++) {
@@ -1929,7 +1933,8 @@
 							document.body.style.background = css.getPropertyValue("--bg") + " url(" + URL.createObjectURL(blob) + ") 0 0 / " + w + "px " + h + "px repeat-y";
 						});
 					}
-					window.addEventListener("load", function () { setTimeout(paint, 50); });
+					if (document.readyState === "complete") paint();
+					else window.addEventListener("load", function () { setTimeout(paint, 50); });
 					window.addEventListener("resize", paint);
 				}
 				function livePlate() {
@@ -1949,7 +1954,7 @@
 					/* p: position, heat (how fast the grain is moving), seed. quiet: boxes
 					   around text and the photo, in which the sand is fainter. */
 					shader(gl.VERTEX_SHADER,
-						"attribute vec4 p; uniform vec2 size; uniform float dpr; uniform vec3 tone[" + BANDS + "]; uniform float top[" + BANDS + "]; uniform vec4 quiet[" + QUIET + "]; varying vec4 col;" +
+						"attribute vec4 p; uniform vec2 size; uniform float dpr; uniform float hush; uniform float bold; uniform vec3 tone[" + BANDS + "]; uniform float top[" + BANDS + "]; uniform vec4 quiet[" + QUIET + "]; varying vec4 col;" +
 						"void main() {" +
 						" float calm = 1.0;" +
 						" for (int i = 0; i < " + QUIET + "; i++) {" +
@@ -1958,17 +1963,17 @@
 						" }" +
 						" vec3 hue = tone[0];" +
 						" for (int i = 1; i < " + BANDS + "; i++) hue = mix(hue, tone[i], smoothstep(-24.0, 24.0, p.y - top[i]));" +
-						" float a = max(0.0, 0.075 + 0.17 * p.w * p.w * p.w + 0.045 * p.z) * mix(0.3, 1.0, calm);" +
+						" float a = max(0.0, 0.075 + 0.17 * p.w * p.w * p.w + 0.045 * p.z) * mix(hush, 1.0, calm) * bold;" +
 						" col = vec4(mix(hue, vec3(1.0), 0.1), 1.0) * min(a, 1.0);" +
 						" gl_Position = vec4(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0);" +
-						" gl_PointSize = (0.9 + 0.8 * p.w * p.w * p.w) * dpr;" +
+						" gl_PointSize = (0.9 + 0.8 * p.w * p.w * p.w) * dpr * bold;" +
 						"}");
 					shader(gl.FRAGMENT_SHADER, "precision mediump float; varying vec4 col; void main() { gl_FragColor = col; }");
 					gl.linkProgram(prog);
 					if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
 					gl.useProgram(prog);
 					var uni = {};
-					["size", "dpr", "tone", "top", "quiet"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+					["size", "dpr", "hush", "bold", "tone", "top", "quiet"].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
 					gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 					var loc = gl.getAttribLocation(prog, "p");
 					gl.enableVertexAttribArray(loc);
@@ -1978,7 +1983,7 @@
 					document.body.insertBefore(cv, document.body.firstChild);
 
 					var CELL = 16, PAD = 48, WAVES = randomWaves(8), DRIFT = 0.3;
-					var W = 0, H = 0, N = 0, cols = 0, rows = 0, xc, xs, grid, grains, levels;
+					var W = 0, H = 0, shownRatio = 0, N = 0, cols = 0, rows = 0, xc, xs, grid, grains, levels;
 					var tops = new Float32Array(BANDS), tones = new Float32Array(BANDS * 3);
 					var turn = 0.5, turnTo = 0.5, shake = 0, lastScroll = window.scrollY;
 					var mx = 0, my = 0, toX = 0, toY = 0, touchAmp = 0, touchTo = 0;
@@ -1994,8 +1999,10 @@
 							var r = words.getBoundingClientRect();
 							quiet.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], i * 4);
 						});
-						var h = heroPhoto.getBoundingClientRect(), pw = h.height * 0.56;
-						quiet.set([heroInner.getBoundingClientRect().right - pw / 2, h.top + h.height / 2, pw / 2, h.height / 2], (QUIET - 1) * 4);
+						if (!coarse) {
+							var h = heroPhoto.getBoundingClientRect(), pw = h.height * 0.56;
+							quiet.set([heroInner.getBoundingClientRect().right - pw / 2, h.top + h.height / 2, pw / 2, h.height / 2], (QUIET - 1) * 4);
+						}
 						gl.uniform4fv(uni.quiet, quiet);
 						sections.forEach(function (el, i) { tops[i] = el.getBoundingClientRect().top; });
 						gl.uniform1fv(uni.top, tops);
@@ -2059,7 +2066,13 @@
 					}
 					function resize() {
 						var ratio = Math.min(window.devicePixelRatio || 1, 2);
-						W = root.clientWidth; H = window.innerHeight;
+						var w = root.clientWidth, h = cv.clientHeight;
+						if (!w || !h || (w === W && h === H && ratio === shownRatio)) return;
+						W = w; H = h; shownRatio = ratio;
+						/* text fills a phone's screen, there would be hardly any sand left around
+						   it; and the pixels are smaller, so the grains are bolder */
+						gl.uniform1f(uni.hush, coarse ? 0.75 : 0.3);
+						gl.uniform1f(uni.bold, coarse ? 1.25 : 1);
 						cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio);
 						gl.viewport(0, 0, cv.width, cv.height);
 						gl.uniform2f(uni.size, W, H);
@@ -2083,11 +2096,13 @@
 						for (var s = 0; s < 25; s++) settle(0.12, 40);
 						for (i = 0; i < N; i++) grains[i * 4 + 2] = 0;
 					}
-					var then = 0, raf = 0;
+					var then = 0, raf = 0, dead = false;
 					function tick(now) {
 						raf = requestAnimationFrame(tick);
-						/* nothing here moves fast enough to need more than 60 frames a second */
-						if (now - then < 12) return;
+						/* nothing here moves fast enough to need more than 60 frames a second,
+						   and half of that spares the battery while the sand only wanders */
+						var idle = coarse && window.scrollY === lastScroll && shake < 0.02 && touchAmp < 0.02 && !touchTo && hue === hueTarget;
+						if (now - then < (idle ? 28 : 12)) return;
 						var dt = Math.min(0.04, (now - then) / 1000 || 0.016);
 						then = now;
 						var y = window.scrollY, dy = y - lastScroll;
@@ -2115,25 +2130,35 @@
 						gl.bufferData(gl.ARRAY_BUFFER, grains, gl.DYNAMIC_DRAW);
 						gl.drawArrays(gl.POINTS, 0, N);
 					}
-					window.addEventListener("pointermove", function (e) {
-						if (e.pointerType === "touch") return;
+					function bend(e) {
 						toX = e.clientX; toY = e.clientY;
 						if (touchAmp < 0.05) { mx = toX; my = toY; }
 						touchTo = 1;
-					}, { passive: true });
+					}
+					function release(e) { if (e.pointerType === "touch") touchTo = 0; }
+					window.addEventListener("pointerdown", bend, { passive: true });
+					window.addEventListener("pointermove", bend, { passive: true });
+					window.addEventListener("pointerup", release);
+					window.addEventListener("pointercancel", release);
 					root.addEventListener("pointerleave", function () { touchTo = 0; });
 					window.addEventListener("resize", resize);
 					document.addEventListener("visibilitychange", function () {
 						cancelAnimationFrame(raf);
-						if (!document.hidden) { then = performance.now(); raf = requestAnimationFrame(tick); }
+						if (!document.hidden && !dead) { then = performance.now(); raf = requestAnimationFrame(tick); }
 					});
-					cv.addEventListener("webglcontextlost", function () { cancelAnimationFrame(raf); cv.remove(); knockPlate = null; });
+					cv.addEventListener("webglcontextlost", function () {
+						dead = true;
+						cancelAnimationFrame(raf);
+						cv.remove();
+						knockPlate = null;
+						stillPlate();
+					});
 					knockPlate = function () { shake = 1; turnTo += 0.35; };
 					resize();
 					raf = requestAnimationFrame(tick);
 					return true;
 				}
-				if (coarse || reducedMotion || !livePlate()) stillPlate();
+				if (reducedMotion || !livePlate()) stillPlate();
 			})();
 		</script>
 
