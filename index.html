@@ -1892,16 +1892,16 @@
 						var h = root.scrollHeight, waves = randomWaves(8);
 						var tops = sections.map(function (el) { return el.getBoundingClientRect().top + window.scrollY; });
 						var tones = sectionSteps.map(function (step) { return "rgb(" + toneAt(hue + step).join(",") + ")"; });
-						var scale = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(6e6 / (w * h)));
+						/* the same bitmap whatever the screen's density, stretched to fit */
+						var scale = Math.min(2, Math.sqrt(6e6 / (w * h)));
 						var c = document.createElement("canvas");
 						c.width = Math.round(w * scale);
 						c.height = Math.round(h * scale);
 						var g = c.getContext("2d");
 						if (!g) return;
-						g.scale(scale, scale);
 						g.fillStyle = css.getPropertyValue("--bg");
-						g.fillRect(0, 0, w, h);
-						var n = Math.round(w * h / 120);
+						g.fillRect(0, 0, c.width, c.height);
+						var n = Math.round(w * h / 60);
 						for (var i = 0; i < n; i++) {
 							var x = Math.random() * w, y = Math.random() * h, level = grainLevel();
 							for (var k = 0; k < 10; k++) {
@@ -1910,6 +1910,7 @@
 									var v = waves[m], arg = v.x * x + v.y * y + v.at, sn = -0.5 * Math.sin(arg);
 									f += 0.5 * Math.cos(arg); fx += sn * v.x; fy += sn * v.y;
 								}
+								if (Math.abs(f) < 0.015) break;
 								var d = -0.6 * f / (fx * fx + fy * fy + 2e-5);
 								var far = Math.max(1, Math.abs(d) * Math.sqrt(fx * fx + fy * fy) / 40);
 								x += d * fx / far; y += d * fy / far;
@@ -1917,9 +1918,11 @@
 							var under = 0;
 							while (under < tops.length - 1 && y >= tops[under + 1]) under++;
 							g.fillStyle = tones[under];
-							g.globalAlpha = 0.05 + Math.random() * 0.13;
-							var s = 0.7 + Math.random() * 0.7;
-							g.fillRect(x, y, s, s);
+							/* whole pixels only: antialiased edges smear a grain this small into nothing */
+							var seed = Math.pow(Math.random(), 3);
+							var s = Math.max(1, Math.floor((1.1 + 0.8 * seed) * scale + Math.random()));
+							g.globalAlpha = 0.085 + 0.17 * seed;
+							g.fillRect(Math.round(x * scale), Math.round(y * scale), s, s);
 						}
 						c.toBlob(function (blob) {
 							if (!blob) return;
