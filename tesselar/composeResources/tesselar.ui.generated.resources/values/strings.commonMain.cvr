@@ -35,6 +35,10 @@ string|environment_title|RW52aXJvbm1lbnQ=
 string|environment_wind_direction|V2luZCBkaXIu
 string|environment_wind_strength|V2luZA==
 string|fps|RnJhbWUgcmF0ZTogJTEkZA==
+string|frame_painting_description|Tm8gZGVwdGggYnVmZmVyOiBzdGVwICUxJGQgb2YgJTIkZCwgZHJhd24gYmFjayB0byBmcm9udA==
+string|frame_painting_progress|UHJvZ3Jlc3M=
+string|frame_painting_replay|UmVwbGF5
+string|frame_painting_title|RnJhbWUgcGFpbnRpbmc=
 string|grass_blade_count|R3Jhc3MgYmxhZGVzOiAlMSRk
 string|key_e|RQ==
 string|key_f|Rg==
