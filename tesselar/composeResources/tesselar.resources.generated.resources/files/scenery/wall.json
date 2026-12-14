@@ -1,0 +1,1 @@
+{"cuboids":{"92735cfa-5e8e-59bd-a3a9-53b566b8c77a":{"name":"Part 1","positionZ":144.0,"sizeX":144.0,"sizeY":64.8,"sizeZ":288.0,"color":-15270395443675136,"textureXPlus":"stone","textureXMinus":"stone","textureYPlus":"stone","textureYMinus":"stone","textureZPlus":"stone"}},"collisionMask":{"shape":"Box","anchorCuboidIds":["92735cfa-5e8e-59bd-a3a9-53b566b8c77a"]}}
