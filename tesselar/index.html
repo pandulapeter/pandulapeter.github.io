@@ -2,41 +2,279 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- With the styles below in the page itself, no white is ever painted: not by the browser before the page has
+         any content, nor while a stylesheet downloads. -->
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#11141C">
+    <meta name="description" content="A small 3D island drawn on a 2D canvas with Kubriko, no 3D API involved.">
     <title>Tesselar</title>
-    <link type="text/css" rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath fill='%236F9BFF' fill-rule='evenodd' d='M21 16.5C21 16.88 20.79 17.21 20.47 17.38L12.57 21.82C12.41 21.94 12.21 22 12 22C11.79 22 11.59 21.94 11.43 21.82L3.53 17.38C3.21 17.21 3 16.88 3 16.5V7.5C3 7.12 3.21 6.79 3.53 6.62L11.43 2.18C11.59 2.06 11.79 2 12 2C12.21 2 12.41 2.06 12.57 2.18L20.47 6.62C20.79 6.79 21 7.12 21 7.5V16.5M12 4.15L6.04 7.5L12 10.85L17.96 7.5L12 4.15Z'/%3E%3C/svg%3E">
+    <style>
+        /* The background and the indicator are those of the game's own loading overlay (LoadingColors.kt). */
+        :root {
+            color-scheme: dark;
+            --background: #11141C;
+            --on-background: #E2E5EE;
+            --on-background-muted: #A9AFBF;
+            --track: #2A3040;
+            --indicator: #6F9BFF;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            background-color: var(--background);
+        }
+
+        /* Compose replaces the contents of this element, so it is a container of its own rather than <body>: the
+           loading screen is a sibling that outlives the handover. */
+        #app {
+            width: 100%;
+            height: 100%;
+        }
+
+        #splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* A message taller than a short window (a phone on its side) scrolls from its top instead of losing it. */
+            justify-content: safe center;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding: 24px 0;
+            box-sizing: border-box;
+            gap: 20px;
+            background-color: var(--background);
+            color: var(--on-background);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            transition: opacity 300ms ease-out;
+        }
+
+        #splash.is-done {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #splash-icon {
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+            fill: var(--indicator);
+        }
+
+        #splash-name {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        #splash-track {
+            width: 200px;
+            max-width: 60vw;
+            height: 4px;
+            flex-shrink: 0;
+            border-radius: 2px;
+            background-color: var(--track);
+            overflow: hidden;
+        }
+
+        #splash-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: 2px;
+            background-color: var(--indicator);
+            transform: scaleX(0);
+            transform-origin: left center;
+        }
+
+        #splash-message {
+            max-width: 320px;
+            margin: 0 24px;
+            color: var(--on-background-muted);
+            font-size: 14px;
+            line-height: 20px;
+            text-align: center;
+        }
+
+        #splash-message h1 {
+            margin: 0;
+            color: var(--on-background);
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 600;
+        }
+
+        #splash-message p {
+            margin: 8px 0 0;
+        }
+
+        #splash-message dl {
+            display: grid;
+            grid-template-columns: auto auto;
+            justify-content: center;
+            column-gap: 16px;
+            row-gap: 2px;
+            margin: 8px 0 0;
+        }
+
+        #splash-message dt {
+            text-align: start;
+        }
+
+        #splash-message dd {
+            margin: 0;
+            text-align: end;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #splash-retry {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 20px;
+            flex-shrink: 0;
+            background-color: var(--indicator);
+            color: var(--background);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #splash-retry:focus-visible {
+            outline: 2px solid var(--on-background);
+            outline-offset: 2px;
+        }
+
+        #splash [hidden] {
+            display: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #splash {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="loadingScreen">
-    <div class="loadingTrack"><div class="loadingBar indeterminate"></div></div>
-    <div class="loadingStatus">Loading…</div>
+<div id="app"></div>
+<div id="splash">
+    <svg id="splash-icon" viewBox="2 2 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M21 16.5C21 16.88 20.79 17.21 20.47 17.38L12.57 21.82C12.41 21.94 12.21 22 12 22C11.79 22 11.59 21.94 11.43 21.82L3.53 17.38C3.21 17.21 3 16.88 3 16.5V7.5C3 7.12 3.21 6.79 3.53 6.62L11.43 2.18C11.59 2.06 11.79 2 12 2C12.21 2 12.41 2.06 12.57 2.18L20.47 6.62C20.79 6.79 21 7.12 21 7.5V16.5M12 4.15L6.04 7.5L12 10.85L17.96 7.5L12 4.15Z"/></svg>
+    <div id="splash-name">Tesselar</div>
+    <div id="splash-track" role="progressbar" aria-label="Loading Tesselar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="splash-bar"></div>
+    </div>
+    <!-- Only shown when the game could not be started, or takes unusually long to. -->
+    <div id="splash-message" role="alert" hidden></div>
+    <button id="splash-retry" type="button" hidden>Try again</button>
+    <noscript><style>#splash-track { display: none; }</style>Tesselar needs JavaScript to run.</noscript>
 </div>
 <script>
     // Runs before web.js, which it loads only once the browser is known to be able to run the game, so every
     // WebAssembly fetch goes through the wrapper below. The production build fills in the .wasm files' names (for
-    // their preload links) and their expected byte count; a dev-server build leaves the placeholders as they are,
-    // and then Content-Length is used when the server sends one.
+    // their preload links), their expected byte count, and web.js's versioned address; a dev-server build leaves the
+    // placeholders as they are, and then Content-Length is used when the server sends one.
     (function () {
-        var expectedBytes = 11996398;
-        var wasmFiles = ['1df85ffce00b0392b48c.wasm', '6c56c39d16176f79727d.wasm'];
-        var track = document.querySelector('.loadingTrack');
-        var bar = document.querySelector('.loadingBar');
-        var status = document.querySelector('.loadingStatus');
-        var receivedBytes = 0;
-        var announcedBytes = 0;
-        var openStreams = 0;
-        var isFailed = false;
+        'use strict';
 
-        var render = function () {
-            var totalBytes = expectedBytes || announcedBytes;
-            if (isFailed || totalBytes === 0) {
+        var expectedBytes = 11997910;
+        var wasmFiles = ['6c56c39d16176f79727d.wasm', 'eca8264a3bce475d7484.wasm'];
+        var scriptAddress = 'web.js?v=30cb2a10cdbe54f4';
+
+        var splash = document.getElementById('splash');
+        var track = document.getElementById('splash-track');
+        var bar = document.getElementById('splash-bar');
+        var message = document.getElementById('splash-message');
+        var retry = document.getElementById('splash-retry');
+
+        // Downloading is the part whose length is known; compiling the game, loading its map, and warming its renderer
+        // up is not. So the download owns most of the bar, and the rest is a decay that approaches but never reaches
+        // the end, until the game reports that it can be played.
+        var DOWNLOAD_SHARE = 0.85;
+        var STARTING_SHARE = 0.14;
+        var STARTING_PACE = 4000;
+        // How long a launch may go without any progress before the page says that it is slow and offers a retry.
+        var SLOW_TIMEOUT = 30000;
+        var RETRY_DELAYS = [1000, 4000];
+        var GRAPHICS_RESTART = 'tesselar-graphics-restart';
+        var GRAPHICS_RESTART_WINDOW = 60000;
+
+        var receivedBytes = 0;
+        var openDownloads = 0;
+        var finishedDownloads = 0;
+        var startedAt = 0;
+        var shown = 0;
+        var lastPercent = 0;
+        var isReady = false;
+        var isFailed = false;
+        var isDrawScheduled = false;
+        var progressTimer = null;
+        var progressedAt = 0;
+
+        var isDownloaded = function () {
+            return finishedDownloads > 0 && openDownloads === 0 && finishedDownloads >= wasmFiles.length;
+        };
+
+        var target = function () {
+            if (isReady) {
+                return 1;
+            }
+            if (isDownloaded()) {
+                startedAt = startedAt || Date.now();
+                return DOWNLOAD_SHARE + STARTING_SHARE * (1 - Math.exp((startedAt - Date.now()) / STARTING_PACE));
+            }
+            return expectedBytes > 0 ? Math.min(1, receivedBytes / expectedBytes) * DOWNLOAD_SHARE : 0;
+        };
+
+        // Eased rather than snapped to the target, since the byte counts arrive in bursts of whatever size the network
+        // hands over, and never backwards.
+        var draw = function () {
+            isDrawScheduled = false;
+            if (isFailed) {
                 return;
             }
-            var ratio = Math.min(receivedBytes / totalBytes, 1);
-            bar.classList.remove('indeterminate');
-            bar.style.width = (ratio * 100) + '%';
-            var isDownloaded = expectedBytes ? receivedBytes >= expectedBytes : openStreams === 0;
-            status.textContent = isDownloaded ? 'Starting…' : 'Downloading… ' + Math.floor(ratio * 100) + '%';
+            var destination = target();
+            shown = Math.max(shown, shown + (destination - shown) * 0.15);
+            bar.style.transform = 'scaleX(' + shown.toFixed(4) + ')';
+            var percent = Math.round(shown * 100);
+            if (percent !== lastPercent) {
+                track.setAttribute('aria-valuenow', String(percent));
+                lastPercent = percent;
+            }
+            if (isReady && shown > 0.995) {
+                splash.classList.add('is-done');
+                setTimeout(function () {
+                    if (isReady && splash.parentNode) {
+                        splash.parentNode.removeChild(splash);
+                    }
+                }, 300);
+            } else if (isReady || isDownloaded() || destination - shown > 0.0005) {
+                schedule();
+            }
+        };
+
+        var schedule = function () {
+            if (!isDrawScheduled && !isFailed) {
+                isDrawScheduled = true;
+                requestAnimationFrame(draw);
+            }
         };
 
         var element = function (tag, content) {
@@ -45,39 +283,85 @@
             return result;
         };
 
-        // Says what went wrong in a few short blocks: a title, why, the browsers that run the game where that is
-        // the problem, and what to try. The first reason given stays: whatever fails after it only follows from it.
-        var fail = function (title, explanation, hint, browsers) {
-            if (isFailed) {
-                return;
-            }
-            isFailed = true;
-            track.hidden = true;
-            status.textContent = '';
-            status.className = 'loadingStatus isExplained';
-            status.setAttribute('role', 'alert');
-            status.appendChild(element('h1', title));
-            status.appendChild(element('p', explanation));
+        // Says what is going on in a few short blocks: a title, why, the browsers that run the game where that is the
+        // problem, and what to try. The retry button is only offered where trying again can help.
+        var explain = function (title, explanation, hint, browsers, onRetry) {
+            message.textContent = '';
+            message.appendChild(element('h1', title));
+            message.appendChild(element('p', explanation));
             if (browsers) {
                 var list = document.createElement('dl');
                 browsers.forEach(function (browser) {
                     list.appendChild(element('dt', browser[0]));
                     list.appendChild(element('dd', browser[1]));
                 });
-                status.appendChild(list);
+                message.appendChild(list);
             }
             if (hint) {
-                status.appendChild(element('p', hint));
+                message.appendChild(element('p', hint));
             }
+            message.hidden = false;
+            retry.onclick = onRetry;
+            retry.hidden = !onRetry;
+        };
+        var reload = function () {
+            location.reload();
+        };
+
+        // The first reason given stays: whatever fails after it only follows from it.
+        var fail = function (title, explanation, hint, browsers, onRetry) {
+            if (isFailed || isReady) {
+                return;
+            }
+            isFailed = true;
+            track.hidden = true;
+            explain(title, explanation, hint, browsers, onRetry);
         };
         var failToDownload = function () {
-            fail('Tesselar could not be downloaded', 'Check the connection and reload the page.');
+            fail('Tesselar could not be downloaded', 'Check the connection and try again.', null, null, reload);
         };
         var failToStart = function () {
-            fail('Tesselar could not start', 'Reloading the page may help.');
+            fail('Tesselar could not start', 'Something went wrong while loading. Trying again may help.', null, null, reload);
         };
-        window.addEventListener('error', failToStart);
-        window.addEventListener('unhandledrejection', failToStart);
+
+        // Called for everything that moves a launch on: bytes that arrive, and the game's start.
+        var noteProgress = function () {
+            progressedAt = Date.now();
+            if (!isFailed) {
+                message.hidden = true;
+                retry.hidden = true;
+            }
+            if (progressTimer === null) {
+                progressTimer = setTimeout(checkProgress, SLOW_TIMEOUT);
+            }
+        };
+
+        // A request nobody answers, or a start that hangs, reports no error. It may as well be a slow device, so this
+        // only offers the way out: nothing is stopped, and the message goes away if the game does start. A page in the
+        // background draws no frames, so its game cannot get ready and is not slow.
+        var checkProgress = function () {
+            progressTimer = null;
+            if (isReady || isFailed) {
+                return;
+            }
+            var remaining = document.hidden ? SLOW_TIMEOUT : progressedAt + SLOW_TIMEOUT - Date.now();
+            if (remaining > 0) {
+                progressTimer = setTimeout(checkProgress, remaining);
+                return;
+            }
+            explain(
+                'This is taking longer than usual',
+                'Tesselar is still loading. You can keep waiting, or try again.',
+                null,
+                null,
+                reload
+            );
+        };
+        document.addEventListener('visibilitychange', function () {
+            if (progressTimer !== null) {
+                progressedAt = Date.now();
+            }
+        });
 
         // Whether the browser can compile what Kotlin/Wasm produces, asked by validating the smallest module that
         // uses each feature, which compiles and downloads nothing. Garbage collected types: "\0asm", version 1, then
@@ -116,26 +400,62 @@
             }
         };
 
+        // Naming browser versions the visitor already has would only confuse. A browser that has just taken the
+        // graphics away may give them back, so only then can trying again help.
+        var failToDraw = function (onRetry) {
+            fail(
+                'Tesselar cannot show its graphics here',
+                'WebGL 2 graphics are turned off in this browser or not available on this device.',
+                'Turning on hardware acceleration in the browser’s settings may help. If it does not, the game cannot run in this browser on this device.',
+                null,
+                onRetry
+            );
+        };
+
         var isWasmRequest = function (input) {
             var url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
             return /\.wasm(\?.*)?$/.test(url);
         };
 
+        // Asks again, after a while, for what a passing problem kept from arriving: a connection that broke, or a host
+        // that is busy. Anything else would only fail the same way again.
         var originalFetch = window.fetch;
-        window.fetch = function (input) {
-            var promise = originalFetch.apply(this, arguments);
+        var fetchPersistently = function (input, init, failures) {
+            var askAgain = function () {
+                return new Promise(function (resolve) {
+                    setTimeout(resolve, RETRY_DELAYS[failures]);
+                }).then(function () {
+                    return fetchPersistently(input, init, failures + 1);
+                });
+            };
+            return originalFetch.call(window, input, init).then(function (response) {
+                var isPassing = response.status === 429 || response.status >= 500;
+                return isPassing && failures < RETRY_DELAYS.length ? askAgain() : response;
+            }, function (error) {
+                if (failures < RETRY_DELAYS.length) {
+                    return askAgain();
+                }
+                throw error;
+            });
+        };
+        window.fetch = function (input, init) {
             if (!isWasmRequest(input)) {
-                return promise;
+                return originalFetch.apply(window, arguments);
             }
-            return promise.then(function (response) {
+            openDownloads++;
+            return fetchPersistently(input, init, 0).then(function (response) {
                 if (!response.ok) {
                     failToDownload();
                 }
                 if (!response.ok || !response.body) {
+                    openDownloads--;
+                    finishedDownloads++;
+                    schedule();
                     return response;
                 }
-                announcedBytes += Number(response.headers.get('content-length')) || 0;
-                openStreams++;
+                if (wasmFiles.length === 0) {
+                    expectedBytes += Number(response.headers.get('content-length')) || 0;
+                }
                 // The bytes are counted on a copy, and the loader is handed the response the browser fetched:
                 // only that one carries the compiled code Chrome caches for a .wasm file it has seen before, so a
                 // response rebuilt around a counting stream would have both modules compiled again on every load.
@@ -143,16 +463,15 @@
                 var count = function () {
                     reader.read().then(function (result) {
                         if (result.done) {
-                            openStreams--;
+                            openDownloads--;
+                            finishedDownloads++;
                         } else {
                             receivedBytes += result.value.byteLength;
                             count();
                         }
-                        render();
-                    }, function () {
-                        openStreams--;
-                        failToDownload();
-                    });
+                        noteProgress();
+                        schedule();
+                    }, failToDownload);
                 };
                 count();
                 return response;
@@ -162,9 +481,58 @@
             });
         };
 
+        window.addEventListener('error', failToStart);
+        window.addEventListener('unhandledrejection', failToStart);
+
+        // Called from Kotlin once the game can be played. Its errors are its own business from here on, and one that
+        // was taken for a failed start is taken back, since the game did start after all.
+        window.tesselarReady = function () {
+            window.fetch = originalFetch;
+            window.removeEventListener('error', failToStart);
+            window.removeEventListener('unhandledrejection', failToStart);
+            isReady = true;
+            isFailed = false;
+            message.hidden = true;
+            retry.hidden = true;
+            track.hidden = false;
+            schedule();
+        };
+
+        // Called from Kotlin when the browser takes the canvas's graphics away (a driver reset, a phone's sleep), which
+        // Compose never gets back: the loading screen stands in for the blank canvas, and the page starts again as soon
+        // as it is in front, since a hidden one may be refused new graphics. One that loses them again right after such
+        // a start says so instead of going round.
+        window.tesselarGraphicsLost = function () {
+            isReady = false;
+            isFailed = false;
+            shown = 0;
+            bar.style.transform = 'scaleX(0)';
+            splash.classList.remove('is-done');
+            document.body.appendChild(splash);
+            var restart = function () {
+                try {
+                    sessionStorage.setItem(GRAPHICS_RESTART, String(Date.now()));
+                } catch (error) {
+                }
+                reload();
+            };
+            var isRepeated = true;
+            try {
+                isRepeated = Date.now() - Number(sessionStorage.getItem(GRAPHICS_RESTART)) < GRAPHICS_RESTART_WINDOW;
+            } catch (error) {
+                // Where nothing can be remembered, nothing would end the loop.
+            }
+            if (isRepeated) {
+                failToDraw(restart);
+            } else if (document.hidden) {
+                document.addEventListener('visibilitychange', restart, { once: true });
+            } else {
+                restart();
+            }
+        };
+
         // Asked before anything of the game is fetched: a browser that cannot run it would otherwise download the
-        // whole game to find that out. One too old is told which versions run it; one recent enough but unable to
-        // draw is told so, since naming versions it already has would only confuse.
+        // whole game to find that out.
         if (!canRunWasm()) {
             // The versions canRunWasm's probes need: Wasm GC and the legacy exception handling.
             fail(
@@ -176,13 +544,10 @@
             return;
         }
         if (!canDraw()) {
-            fail(
-                'Tesselar cannot show its graphics here',
-                'WebGL 2 graphics are turned off in this browser or not available on this device.',
-                'Turning on hardware acceleration in the browser’s settings may help. If it does not, the game cannot run in this browser on this device.'
-            );
+            failToDraw();
             return;
         }
+        noteProgress();
         // The preloads let the browser fetch the two large .wasm files alongside web.js instead of after it.
         wasmFiles.forEach(function (file) {
             var link = document.createElement('link');
@@ -193,7 +558,7 @@
             document.head.appendChild(link);
         });
         var script = document.createElement('script');
-        script.src = 'web.js';
+        script.src = scriptAddress;
         script.onerror = failToDownload;
         document.body.appendChild(script);
     })();
