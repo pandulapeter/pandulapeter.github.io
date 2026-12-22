@@ -1000,7 +1000,7 @@
 		</main>
 
 		<footer class="wrap label">
-			<span>© 2026 Péter Pandula</span>
+			<span>© <span id="year">2026</span> Péter Pandula</span>
 			<a href="#top">Back to the top ↑</a>
 		</footer>
 
@@ -1012,6 +1012,9 @@
 				/* see the (hover: none) block in the stylesheet: no per-frame repaints on touch */
 				var coarse = window.matchMedia("(hover: none)").matches;
 				var root = document.documentElement;
+
+				/* the year in the markup is the fallback, also for a clock that is behind */
+				document.getElementById("year").textContent = Math.max(2026, new Date().getFullYear());
 
 				var canvas = document.getElementById("strings");
 				var soundButton = document.getElementById("sound");
