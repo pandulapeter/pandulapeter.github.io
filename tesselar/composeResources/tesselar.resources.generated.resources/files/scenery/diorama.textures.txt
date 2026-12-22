@@ -1,0 +1,10 @@
+01
+church_baroque
+facade_old
+facade_villa
+facade_window_c
+plaster
+roof_tile
+roof_tile_b
+shop_cafe
+stone

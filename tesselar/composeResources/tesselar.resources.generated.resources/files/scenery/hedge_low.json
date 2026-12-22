@@ -1,1 +1,0 @@
-{"cuboids":{"b9c042cc-e08f-58b6-9a9a-5d0095112da1":{"name":"Part 1","positionZ":36.0,"sizeX":144.0,"sizeY":86.4,"sizeZ":72.0,"color":-40915761132208128,"textureXPlus":"hedge","textureXMinus":"hedge","textureYPlus":"hedge","textureYMinus":"hedge","textureZPlus":"hedge"}},"collisionMask":{"shape":"Box","anchorCuboidIds":["b9c042cc-e08f-58b6-9a9a-5d0095112da1"]}}
