@@ -814,6 +814,7 @@
 			@media (pointer: coarse) {
 				.sound, .ctl { min-height: 2.75rem; padding-inline: 1rem; }
 				.item { padding: 0.5rem; }
+				footer a { padding-block: 0.7rem; margin-block: -0.7rem; }
 			}
 			@media (hover: none) {
 				.item:active { background: var(--surface-hover); color: var(--ink); }
@@ -940,7 +941,7 @@
 									<img class="frame on" id="ss-img" src="resources/sunday-songs/053.webp" alt="" width="960" height="540" decoding="async" fetchpriority="low">
 									<img class="frame" id="ss-img-b" alt="" width="960" height="540">
 								</div>
-								<button class="play" id="ss-play" type="button" aria-label="Watch this week's video on YouTube" title="Watch on YouTube">
+								<button class="play" id="ss-play" type="button" aria-label="Watch Glasgow Kiss by John Petrucci on YouTube" title="Watch on YouTube">
 									<span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
 								</button>
 								<span class="badge label" id="ss-badge">Week 53 / 53</span>
@@ -1744,9 +1745,13 @@
 					var week = String(song[0]);
 					showFrame("resources/sunday-songs/" + ("000" + week).slice(-3) + ".webp");
 					ssBadge.textContent = "Week " + week + " / " + TOTAL;
+					ssPlay.setAttribute("aria-label", "Watch " + (parts[1] ? parts[1] + " by " + parts[0] : parts[0]) + " on YouTube");
 					ssTitle.textContent = parts[1] || parts[0];
 					ssSub.textContent = (parts[1] ? parts[0] + " · " : "") + song[3];
-					for (var i = 0; i < TOTAL; i++) thumbs[i].classList.toggle("active", i === current);
+					for (var i = 0; i < TOTAL; i++) {
+						thumbs[i].classList.toggle("active", i === current);
+						if (i === current) thumbs[i].setAttribute("aria-current", "true"); else thumbs[i].removeAttribute("aria-current");
+					}
 					var th = thumbs[current];
 					var target = th.offsetTop - list.clientHeight / 2 + th.offsetHeight / 2;
 					list.scrollTo({ top: Math.max(0, target), behavior: reducedMotion ? "auto" : "smooth" });
