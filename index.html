@@ -79,7 +79,8 @@
 				--fs-brand: 1.0625rem;
 
 				--top-h: 3.5rem;
-				--gutter: clamp(1.25rem, 5vw, 4rem);
+				/* never narrower than a phone's notch when it is held sideways */
+				--gutter: max(clamp(1.25rem, 5vw, 4rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 				--maxw: 76rem;
 				--radius: 10px;
 				--edge: max(var(--gutter), 50vw - var(--maxw) / 2);
