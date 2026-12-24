@@ -66,6 +66,11 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            /* A message taller than a short window (a phone on its side) scrolls from its top instead of losing it. */
+            justify-content: safe center;
+            overflow-y: auto;
+            padding: 24px 0;
+            box-sizing: border-box;
             align-items: center;
             gap: 24px;
             z-index: 20;
@@ -85,6 +90,7 @@
         .loadingScreen img {
             width: 100px;
             height: 100px;
+            flex-shrink: 0;
         }
 
         .loadingProgress {
@@ -119,55 +125,116 @@
                 opacity: 0.4;
             }
         }
+
+        .loadingMessage {
+            max-width: 320px;
+            margin: 0 16px;
+            color: white;
+            font-family: system-ui, sans-serif;
+            font-size: 16px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* A browser that cannot run the Showcase is told why, what it needs, and what to try, in a few short blocks. */
+        .loadingMessage h1 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            line-height: 1.3;
+            font-weight: 600;
+        }
+
+        .loadingMessage p {
+            margin: 8px 0 0;
+        }
+
+        .loadingMessage dl {
+            display: grid;
+            grid-template-columns: auto auto;
+            justify-content: center;
+            column-gap: 16px;
+            row-gap: 2px;
+            margin: 8px 0 0;
+        }
+
+        .loadingMessage dt {
+            text-align: start;
+        }
+
+        .loadingMessage dd {
+            margin: 0;
+            text-align: end;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .loadingMessage a {
+            color: white;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .loadingMessage button {
+            display: block;
+            margin: 16px auto 0;
+            padding: 8px 24px;
+            border: 1px solid white;
+            border-radius: 4px;
+            background-color: transparent;
+            color: white;
+            font-family: system-ui, sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+        }
     </style>
     <!-- injectWebPreloads:start -->
-    <link rel="preload" href="bfa5198fb2fe683c613a.wasm" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="1b09daf00b629e01731b.wasm" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="6c56c39d16176f79727d.wasm" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="67ebf5dfd952deca25d4.wasm" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.tools.ui_components.generated.resources/font/public_sans_regular.ttf" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.game_wallbreaker.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_particles.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_shader_animations.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.game_blockys_journey.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.game_space_squadron.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_navigation.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.game_annoyed_penguins.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.shared.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.game_blockys_journey.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_shader_animations.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_particles.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.game_space_squadron.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_content_shaders.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_performance.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.game_wallbreaker.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/values/strings.commonMain.cvr" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_demos.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_off.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_github.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_other.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_tests.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_share.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_on.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_discord.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_website.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_other.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_getting_started.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_documentation.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_privacy_policy.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_collapse.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_games.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_expand.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_off.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_contact.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_bug.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_disclaimer.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_back.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_review.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_off.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_bug.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_demos.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_documentation.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_share.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_on.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_off.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_discord.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_privacy_policy.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/img_logo.webp" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_particles.generated.resources/drawable/ic_brush.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_brush.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_code.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_collapse.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_expand.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_disclaimer.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_contact.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_github.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_website.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_tests.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.app.shared.generated.resources/drawable/ic_back.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_navigation.generated.resources/drawable/ic_paths.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_chain.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_explosion.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_shape.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_content_shaders.generated.resources/drawable/ic_brush.xml" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/map_01.webp" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_explosion.xml" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_code.xml" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/texture_01.webp" as="fetch" crossorigin="anonymous">
-    <script>window.kubrikoResourceSizes = {"bfa5198fb2fe683c613a.wasm":8640316,"1b09daf00b629e01731b.wasm":4455122,"composeResources/kubriko.tools.ui_components.generated.resources/font/public_sans_regular.ttf":60816,"composeResources/kubriko.examples.game_wallbreaker.generated.resources/values/strings.commonMain.cvr":1222,"composeResources/kubriko.examples.demo_particles.generated.resources/values/strings.commonMain.cvr":642,"composeResources/kubriko.examples.demo_shader_animations.generated.resources/values/strings.commonMain.cvr":1073,"composeResources/kubriko.examples.game_blockys_journey.generated.resources/values/strings.commonMain.cvr":1311,"composeResources/kubriko.examples.demo_physics.generated.resources/values/strings.commonMain.cvr":488,"composeResources/kubriko.examples.game_space_squadron.generated.resources/values/strings.commonMain.cvr":1227,"composeResources/kubriko.app.shared.generated.resources/values/strings.commonMain.cvr":9832,"composeResources/kubriko.examples.game_annoyed_penguins.generated.resources/values/strings.commonMain.cvr":1214,"composeResources/kubriko.examples.demo_content_shaders.generated.resources/values/strings.commonMain.cvr":784,"composeResources/kubriko.examples.demo_performance.generated.resources/values/strings.commonMain.cvr":486,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/values/strings.commonMain.cvr":238,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_demos.xml":910,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_off.xml":825,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_github.xml":1374,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_other.xml":1178,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_tests.xml":883,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_share.xml":1068,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_on.xml":730,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_discord.xml":1656,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_website.xml":1542,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_getting_started.xml":778,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_documentation.xml":1691,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_privacy_policy.xml":1017,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_collapse.xml":687,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_games.xml":1337,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_expand.xml":685,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_off.xml":1140,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_contact.xml":739,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_bug.xml":1040,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_disclaimer.xml":674,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_back.xml":697,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_review.xml":727,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_on.xml":1060,"composeResources/kubriko.app.shared.generated.resources/drawable/img_logo.webp":76088,"composeResources/kubriko.examples.demo_particles.generated.resources/drawable/ic_brush.xml":988,"composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_brush.xml":989,"composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_code.xml":887,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_chain.xml":1343,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_explosion.xml":1045,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_shape.xml":908,"composeResources/kubriko.examples.demo_content_shaders.generated.resources/drawable/ic_brush.xml":988,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/map_01.webp":916,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/texture_01.webp":136238};</script>
+    <link rel="preload" href="composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/map_01.webp" as="fetch" crossorigin="anonymous">
+    <script>window.kubrikoResourceSizes = {"6c56c39d16176f79727d.wasm":7414882,"67ebf5dfd952deca25d4.wasm":4698659,"composeResources/kubriko.tools.ui_components.generated.resources/font/public_sans_regular.ttf":60816,"composeResources/kubriko.examples.demo_navigation.generated.resources/values/strings.commonMain.cvr":460,"composeResources/kubriko.app.shared.generated.resources/values/strings.commonMain.cvr":10152,"composeResources/kubriko.examples.game_annoyed_penguins.generated.resources/values/strings.commonMain.cvr":1245,"composeResources/kubriko.examples.shared.generated.resources/values/strings.commonMain.cvr":202,"composeResources/kubriko.examples.demo_physics.generated.resources/values/strings.commonMain.cvr":488,"composeResources/kubriko.examples.game_blockys_journey.generated.resources/values/strings.commonMain.cvr":1227,"composeResources/kubriko.examples.demo_shader_animations.generated.resources/values/strings.commonMain.cvr":881,"composeResources/kubriko.examples.demo_particles.generated.resources/values/strings.commonMain.cvr":548,"composeResources/kubriko.examples.game_space_squadron.generated.resources/values/strings.commonMain.cvr":1227,"composeResources/kubriko.examples.demo_content_shaders.generated.resources/values/strings.commonMain.cvr":592,"composeResources/kubriko.examples.demo_performance.generated.resources/values/strings.commonMain.cvr":740,"composeResources/kubriko.examples.game_wallbreaker.generated.resources/values/strings.commonMain.cvr":1222,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/values/strings.commonMain.cvr":238,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_on.xml":730,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_other.xml":1178,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_getting_started.xml":778,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_games.xml":1337,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_review.xml":727,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_off.xml":1140,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_bug.xml":1040,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_demos.xml":910,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_documentation.xml":1691,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_share.xml":1068,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_debug_on.xml":1060,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_info_off.xml":825,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_discord.xml":1656,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_privacy_policy.xml":1017,"composeResources/kubriko.app.shared.generated.resources/drawable/img_logo.webp":76088,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_collapse.xml":687,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_expand.xml":685,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_disclaimer.xml":674,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_contact.xml":739,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_github.xml":1374,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_website.xml":1542,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_tests.xml":883,"composeResources/kubriko.app.shared.generated.resources/drawable/ic_back.xml":697,"composeResources/kubriko.examples.demo_navigation.generated.resources/drawable/ic_paths.xml":945,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_chain.xml":1343,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_shape.xml":908,"composeResources/kubriko.examples.demo_physics.generated.resources/drawable/ic_explosion.xml":1045,"composeResources/kubriko.examples.demo_shader_animations.generated.resources/drawable/ic_code.xml":887,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/texture_01.webp":136238,"composeResources/kubriko.examples.demo_isometric_graphics.generated.resources/drawable/map_01.webp":916};</script>
     <!-- injectWebPreloads:end -->
 </head>
 <body>
@@ -177,6 +244,7 @@
     <div class="loadingProgress" id="loadingProgress">
         <div></div>
     </div>
+    <div class="loadingMessage" id="loadingMessage" role="alert" hidden></div>
 </div>
 <script type="text/javascript">
     // Reports download progress for the resources the app fetches before its first frame, then hands the page
@@ -188,6 +256,7 @@
         const loadingScreen = document.getElementById('loadingScreen');
         const progressBar = document.getElementById('loadingProgress');
         const progressFill = progressBar.firstElementChild;
+        const loadingMessage = document.getElementById('loadingMessage');
         const originalFetch = window.fetch;
         const expectedSizes = new Map();
         const receivedSizes = new Map();
@@ -239,25 +308,157 @@
                 });
             });
         };
+        let isShowingError = false;
+        const showError = (message, canReload) => {
+            if (isShowingError) {
+                return;
+            }
+            isShowingError = true;
+            stopTracking();
+            progressBar.classList.remove('tracking');
+            loadingMessage.textContent = message;
+            if (canReload) {
+                const reloadButton = document.createElement('button');
+                reloadButton.type = 'button';
+                reloadButton.textContent = 'Reload';
+                reloadButton.addEventListener('click', () => location.reload());
+                loadingMessage.appendChild(reloadButton);
+            }
+            loadingMessage.hidden = false;
+        };
+        const element = (tag, content) => {
+            const result = document.createElement(tag);
+            result.textContent = content;
+            return result;
+        };
+        // No Reload button: reloading cannot help here, and it costs the whole download each time.
+        const showUnsupported = (title, explanation, browsers, hint) => {
+            showError('', false);
+            progressBar.hidden = true;
+            loadingMessage.appendChild(element('h1', title));
+            loadingMessage.appendChild(element('p', explanation));
+            if (browsers) {
+                const list = document.createElement('dl');
+                for (const [name, version] of browsers) {
+                    list.appendChild(element('dt', name));
+                    list.appendChild(element('dd', version));
+                }
+                loadingMessage.appendChild(list);
+            }
+            loadingMessage.appendChild(element('p', hint));
+            // The native builds draw without a browser's WebGL, so they may run where this page cannot.
+            const apps = element('p', 'Kubriko Showcase is also an app for phones and computers, on ');
+            const stores = [
+                ['Google Play', 'https://play.google.com/store/apps/details?id=com.pandulapeter.kubrikoShowcase'],
+                ['the App Store', 'https://apps.apple.com/app/id6743525729'],
+                ['Steam', 'https://store.steampowered.com/app/3585120/Kubriko_Showcase/'],
+            ];
+            stores.forEach(([name, address], index) => {
+                const link = element('a', name);
+                link.href = address;
+                apps.appendChild(link);
+                apps.appendChild(document.createTextNode(index === stores.length - 1 ? '.' : index === stores.length - 2 ? ', and ' : ', '));
+            });
+            loadingMessage.appendChild(apps);
+        };
+        const showStartFailed = () => showError("Kubriko Showcase couldn't start. Check your connection and reload the page.", true);
+        // Errors without the thrown object are benign ResizeObserver notices or sanitized cross-origin
+        // "Script error." reports; errors from other origins or extension stacks are not the app's.
+        const onError = (event) => {
+            if (event.error == null) {
+                return;
+            }
+            if (event.filename && new URL(event.filename, document.baseURI).origin !== location.origin) {
+                return;
+            }
+            showStartFailed();
+        };
+        const onUnhandledRejection = (event) => {
+            const stack = event.reason && event.reason.stack;
+            if (typeof stack === 'string' && stack.includes('-extension://')) {
+                return;
+            }
+            showStartFailed();
+        };
         window.hideLoadingScreen = () => {
             stopTracking();
+            window.removeEventListener('error', onError);
+            window.removeEventListener('unhandledrejection', onUnhandledRejection);
             loadingScreen.classList.add('hidden');
             loadingScreen.addEventListener('transitionend', () => loadingScreen.remove(), { once: true });
         };
         const sizes = window.kubrikoResourceSizes;
-        if (!sizes || typeof TransformStream === 'undefined') {
+        if (sizes && typeof TransformStream !== 'undefined') {
+            for (const path in sizes) {
+                expectedSizes.set(resolve(path), sizes[path]);
+                expectedTotal += sizes[path];
+            }
+            if (expectedTotal > 0) {
+                window.fetch = trackingFetch;
+                progressBar.classList.add('tracking');
+            }
+        }
+        // A struct type (Wasm GC) and a tag with try / catch_all (legacy exception handling): the two proposals the
+        // Kotlin/Wasm binaries are compiled against.
+        const isWasmSupported = (() => {
+            try {
+                return typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([
+                    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+                    0x01, 0x08, 0x02, 0x5f, 0x01, 0x7f, 0x00, 0x60, 0x00, 0x00,
+                    0x03, 0x02, 0x01, 0x01,
+                    0x0d, 0x03, 0x01, 0x00, 0x01,
+                    0x0a, 0x0e, 0x01, 0x0c, 0x00, 0x06, 0x40, 0x41, 0x00, 0xfb, 0x00, 0x00, 0x1a, 0x19, 0x0b, 0x0b,
+                ]));
+            } catch (e) {
+                return false;
+            }
+        })();
+        if (!isWasmSupported) {
+            // The versions the probe above needs: Wasm GC and the legacy exception handling.
+            showUnsupported(
+                'This browser is too old for Kubriko Showcase',
+                'Kubriko Showcase needs one of these browsers, in this version or a later one:',
+                [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']],
+                "Updating the browser should fix this. On an iPhone or iPad, every browser uses Safari underneath, so it's iOS that needs updating, to 18.2 or later.",
+            );
             return;
         }
-        for (const path in sizes) {
-            expectedSizes.set(resolve(path), sizes[path]);
-            expectedTotal += sizes[path];
+        // Without a WebGL 2 canvas, ComposeViewport writes a line of its own under the loading screen and returns
+        // without an error, which would leave the screen up forever. A browser recent enough to pass the probe above
+        // can still lack one: hardware acceleration switched off, or a graphics chip or driver the browser does not
+        // trust with WebGL 2, as on older phones. The probe's context is released at once, since a page may only
+        // hold a few.
+        const canDraw = (() => {
+            try {
+                const context = document.createElement('canvas').getContext('webgl2');
+                if (!context) {
+                    return false;
+                }
+                const loseContext = context.getExtension('WEBGL_lose_context');
+                if (loseContext) {
+                    loseContext.loseContext();
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        })();
+        if (!canDraw) {
+            showUnsupported(
+                "Kubriko Showcase can't show its screen here",
+                'WebGL 2 graphics are turned off in this browser or not available on this device.',
+                null,
+                "Turning on hardware acceleration in the browser's settings may help. If it doesn't, the Showcase can't run in a browser on this device.",
+            );
+            return;
         }
-        if (expectedTotal > 0) {
-            window.fetch = trackingFetch;
-            progressBar.classList.add('tracking');
-        }
+        window.addEventListener('error', onError);
+        window.addEventListener('unhandledrejection', onUnhandledRejection);
+        const appScript = document.createElement('script');
+        appScript.src = 'web.js';
+        appScript.onerror = showStartFailed;
+        document.body.appendChild(appScript);
     })();
 </script>
-<script src="web.js"></script>
 </body>
 </html>
